@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IoT Device Fingerprinting</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --bg-soft: #111827;
+            --card: rgba(255, 255, 255, 0.94);
+            --card-dark: rgba(15, 23, 42, 0.88);
+            --text: #0f172a;
+            --muted: #64748b;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #14b8a6;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --warning: #f59e0b;
+            --border: #e2e8f0;
+            --shadow: 0 20px 60px rgba(15, 23, 42, 0.16);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top left, rgba(37, 99, 235, 0.35), transparent 32%),
+                radial-gradient(circle at top right, rgba(20, 184, 166, 0.28), transparent 28%),
+                linear-gradient(135deg, #0f172a 0%, #1e293b 45%, #020617 100%);
+            padding: 28px;
+        }
+
+        .container {
+            max-width: 1240px;
+            margin: 0 auto;
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1.4fr 0.6fr;
+            gap: 22px;
+            align-items: stretch;
+            margin-bottom: 22px;
+        }
+
+        .hero-main,
+        .hero-side,
+        .card {
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 26px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(18px);
+        }
+
+        .hero-main {
+            padding: 34px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.96), rgba(239,246,255,0.9));
+        }
+
+        .hero-side {
+            padding: 26px;
+            color: white;
+            background: linear-gradient(135deg, rgba(37,99,235,0.92), rgba(20,184,166,0.88));
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: #dbeafe;
+            color: #1d4ed8;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        h1 {
+            font-size: clamp(34px, 5vw, 56px);
+            line-height: 1;
+            letter-spacing: -1.8px;
+            color: #0f172a;
+            margin-bottom: 16px;
+        }
+
+        .subtitle {
+            max-width: 760px;
+            color: #475569;
+            font-size: 17px;
+            line-height: 1.7;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-top: 26px;
+        }
+
+        .stat-box {
+            padding: 18px;
+            border-radius: 20px;
+            background: white;
+            border: 1px solid var(--border);
+        }
+
+        .stat-value {
+            font-size: 26px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .stat-label {
+            margin-top: 4px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .hero-side h3 {
+            font-size: 22px;
+            margin-bottom: 14px;
+        }
+
+        .flow-step {
+            display: flex;
+            gap: 12px;
+            padding: 13px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.18);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .flow-step:last-child {
+            border-bottom: 0;
+        }
+
+        .flow-icon {
+            width: 30px;
+            height: 30px;
+            flex: 0 0 30px;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.18);
+            font-weight: 800;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 22px;
+        }
+
+        .card {
+            background: var(--card);
+            padding: 24px;
+            margin-bottom: 22px;
+        }
+
+        .card h2 {
+            font-size: 20px;
+            letter-spacing: -0.4px;
+            margin-bottom: 8px;
+            color: #0f172a;
+        }
+
+        .card-desc {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 18px;
+        }
+
+        .model-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        select,
+        input,
+        textarea {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: white;
+            color: #0f172a;
+            outline: none;
+            transition: 0.2s ease;
+        }
+
+        select,
+        input {
+            min-height: 44px;
+            padding: 10px 12px;
+            font-size: 14px;
+        }
+
+        textarea {
+            min-height: 230px;
+            padding: 16px;
+            resize: vertical;
+            font-family: "SFMono-Regular", Consolas, monospace;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        select:focus,
+        input:focus,
+        textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+        }
+
+        .input-tabs {
+            display: grid;
+            gap: 10px;
+        }
+
+        .tab-btn {
+            justify-content: flex-start;
+            width: 100%;
+            background: white;
+            color: #334155;
+            border: 1px solid var(--border);
+            box-shadow: none;
+        }
+
+        .tab-btn.active,
+        .tab-btn:hover {
+            background: #eff6ff;
+            color: var(--primary);
+            border-color: #bfdbfe;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 15px;
+            max-height: 570px;
+            overflow: auto;
+            padding-right: 6px;
+        }
+
+        .grid::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .grid::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        label {
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 22px;
+        }
+
+        button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 46px;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 10px 24px rgba(37, 99, 235, 0.25);
+        }
+
+        .btn-primary:hover {
+            filter: brightness(0.98);
+        }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 22px;
+            color: white;
+            margin-bottom: 22px;
+        }
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid rgba(255,255,255,0.25);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 12px;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .result {
+            display: none;
+            border-left: 6px solid var(--primary);
+        }
+
+        .result.success {
+            display: block;
+            background: linear-gradient(135deg, #ffffff, #f0fdf4);
+            border-left-color: var(--success);
+        }
+
+        .result.error {
+            display: block;
+            background: linear-gradient(135deg, #ffffff, #fef2f2);
+            border-left-color: var(--danger);
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .badge-success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .device-type {
+            font-size: clamp(28px, 4vw, 42px);
+            font-weight: 900;
+            color: #0f172a;
+            letter-spacing: -1px;
+        }
+
+        .confidence {
+            color: #16a34a;
+            font-size: 18px;
+            font-weight: 800;
+            margin-top: 6px;
+        }
+
+        .prob-list {
+            display: grid;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .prob-item {
+            display: grid;
+            grid-template-columns: 150px 1fr 70px;
+            gap: 12px;
+            align-items: center;
+            padding: 10px 0;
+        }
+
+        .prob-name {
+            font-weight: 700;
+            color: #334155;
+        }
+
+        .prob-bar {
+            height: 10px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            overflow: hidden;
+        }
+
+        .prob-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .prob-value {
+            text-align: right;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 900px) {
+            body {
+                padding: 16px;
+            }
+
+            .hero,
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <section class="hero">
+            <div class="hero-main">
+                <div class="eyebrow">▣ Network Security · ML Classification</div>
+                <h1>IoT Device Fingerprinting</h1>
+                <p class="subtitle">
+                    Upload or enter network traffic features and classify the IoT device type using your trained machine learning model.
+                    Use this as a trust check before accepting sensor readings like temperature, humidity, PM2.5, or lux.
+                </p>
+
+                <div class="stats">
+                    <div class="stat-box">
+                        <div class="stat-value" id="featureCount">0</div>
+                        <div class="stat-label">Features Used</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">ML</div>
+                        <div class="stat-label">Fingerprint Classifier</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">Live</div>
+                        <div class="stat-label">Prediction API</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-side">
+                <h3>How this works</h3>
+                <div class="flow-step">
+                    <div class="flow-icon">1</div>
+                    <div>Collect network traffic features from packet captures or sample data.</div>
+                </div>
+                <div class="flow-step">
+                    <div class="flow-icon">2</div>
+                    <div>Send the features to the selected fingerprinting model.</div>
+                </div>
+                <div class="flow-step">
+                    <div class="flow-icon">3</div>
+                    <div>Classify the device and show confidence/probability results.</div>
+                </div>
+            </div>
+        </section>
+
+        <div class="dashboard">
+            <aside>
+                <div class="card">
+                    <h2>Model Selection</h2>
+                    <p class="card-desc">Choose one model or compare all available models.</p>
+                    <div class="model-row">
+                        <select id="modelSelect">
+                            {% for model in models %}
+                            <option value="{{ model }}" {% if model == default_model %}selected{% endif %}>{{ model.replace('_', ' ').title() }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="buttons">
+                        <button type="button" class="btn-secondary" onclick="compareAllModels()">Compare All Models</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Input Method</h2>
+                    <p class="card-desc">Choose how you want to provide fingerprint features.</p>
+                    <div class="input-tabs">
+                        <button type="button" class="tab-btn active" id="manualBtn" onclick="showManual()">Manual Input</button>
+                        <button type="button" class="tab-btn" id="jsonBtn" onclick="showJsonText()">JSON Text</button>
+                        <button type="button" class="tab-btn" id="fileBtn" onclick="showFileUpload()">Upload JSON File</button>
+                    </div>
+                </div>
+            </aside>
+
+            <main>
+                <div class="card" id="manualInput">
+                    <h2>Network Traffic Features</h2>
+                    <p class="card-desc">Enter feature values manually, or load a sample row for a quick demo.</p>
+                    <form id="predictForm">
+                        <div class="grid" id="featuresGrid"></div>
+                        <div class="buttons">
+                            <button type="submit" class="btn-primary">Predict Device</button>
+                            <button type="button" class="btn-secondary" onclick="loadSample()">Test with Sample</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card hidden" id="jsonTextInput">
+                    <h2>JSON Input</h2>
+                    <p class="card-desc">Paste JSON with feature names and values.</p>
+                    <textarea id="jsonTextArea" placeholder='{"packet_count": 100, "tcp_ratio": 0.5, "udp_ratio": 0.2}'></textarea>
+                    <div class="buttons">
+                        <button type="button" class="btn-primary" onclick="predictFromJsonText()">Predict from JSON</button>
+                    </div>
+                </div>
+
+                <div class="card hidden" id="fileUploadInput">
+                    <h2>Upload JSON File</h2>
+                    <p class="card-desc">Upload a JSON file with feature names and values.</p>
+                    <input type="file" id="jsonFileInput" accept=".json" />
+                    <div class="buttons">
+                        <button type="button" class="btn-primary" onclick="predictFromFile()">Predict from File</button>
+                    </div>
+                </div>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Analyzing network traffic...</p>
+                </div>
+
+                <div class="card result" id="result"></div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const features = {{ features|tojson }};
+        const feature_names = features;
+
+        document.getElementById('featureCount').textContent = features.length;
+
+        const grid = document.getElementById('featuresGrid');
+        features.forEach(f => {
+            const div = document.createElement('div');
+            div.className = 'form-group';
+            div.innerHTML = `<label>${f.replaceAll('_', ' ')}</label><input type="number" step="any" name="${f}" value="" placeholder="0">`;
+            grid.appendChild(div);
+        });
+
+        function setActiveTab(active) {
+            document.getElementById('manualBtn').classList.remove('active');
+            document.getElementById('jsonBtn').classList.remove('active');
+            document.getElementById('fileBtn').classList.remove('active');
+            document.getElementById(active).classList.add('active');
+        }
+
+        function showManual() {
+            document.getElementById('manualInput').classList.remove('hidden');
+            document.getElementById('jsonTextInput').classList.add('hidden');
+            document.getElementById('fileUploadInput').classList.add('hidden');
+            setActiveTab('manualBtn');
+        }
+
+        function showJsonText() {
+            document.getElementById('manualInput').classList.add('hidden');
+            document.getElementById('jsonTextInput').classList.remove('hidden');
+            document.getElementById('fileUploadInput').classList.add('hidden');
+            setActiveTab('jsonBtn');
+        }
+
+        function showFileUpload() {
+            document.getElementById('manualInput').classList.add('hidden');
+            document.getElementById('jsonTextInput').classList.add('hidden');
+            document.getElementById('fileUploadInput').classList.remove('hidden');
+            setActiveTab('fileBtn');
+        }
+
+        function getSelectedModel() {
+            return document.getElementById('modelSelect').value;
+        }
+
+        function showLoading(show) {
+            document.getElementById('loading').style.display = show ? 'block' : 'none';
+            if (show) document.getElementById('result').style.display = 'none';
+        }
+
+        async function predictFromJsonText() {
+            const jsonText = document.getElementById('jsonTextArea').value;
+            const modelName = getSelectedModel();
+            showLoading(true);
+
+            try {
+                const formData = JSON.parse(jsonText);
+                const res = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({features: formData, model: modelName})
+                });
+                const data = await res.json();
+                showResult(data);
+            } catch (err) {
+                showResult({success: false, error: err.message});
+            }
+            showLoading(false);
+        }
+
+        async function predictFromFile() {
+            const fileInput = document.getElementById('jsonFileInput');
+            const modelName = getSelectedModel();
+            if (!fileInput.files.length) {
+                alert('Please select a JSON file');
+                return;
+            }
+
+            const file = fileInput.files[0];
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                showLoading(true);
+                try {
+                    const formData = JSON.parse(e.target.result);
+                    const res = await fetch('/predict', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({features: formData, model: modelName})
+                    });
+                    const data = await res.json();
+                    showResult(data);
+                } catch (err) {
+                    showResult({success: false, error: err.message});
+                }
+                showLoading(false);
+            };
+            reader.readAsText(file);
+        }
+
+        async function compareAllModels() {
+            let inputFeatures = {};
+
+            if (!document.getElementById('jsonTextInput').classList.contains('hidden')) {
+                const jsonText = document.getElementById('jsonTextArea').value;
+                if (!jsonText) {
+                    alert('Please enter JSON text first');
+                    return;
+                }
+                inputFeatures = JSON.parse(jsonText);
+            } else if (!document.getElementById('fileUploadInput').classList.contains('hidden')) {
+                alert('Please use JSON Text input for model comparison');
+                return;
+            } else {
+                feature_names.forEach(f => {
+                    const val = document.querySelector(`input[name="${f}"]`).value;
+                    inputFeatures[f] = val || '0';
+                });
+            }
+
+            showLoading(true);
+            try {
+                const res = await fetch('/compare', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({features: inputFeatures})
+                });
+                const data = await res.json();
+                showComparisonResult(data);
+            } catch (err) {
+                showResult({success: false, error: err.message});
+            }
+            showLoading(false);
+        }
+
+        document.getElementById('predictForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = {};
+            features.forEach(f => {
+                const val = document.querySelector(`input[name="${f}"]`).value;
+                formData[f] = val || '0';
+            });
+
+            showLoading(true);
+            try {
+                const res = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({features: formData, model: getSelectedModel()})
+                });
+                const data = await res.json();
+                showResult(data);
+            } catch (err) {
+                showResult({success: false, error: err.message});
+            }
+            showLoading(false);
+        });
+
+        async function loadSample() {
+            const row = Math.floor(Math.random() * 100);
+            showLoading(true);
+
+            try {
+                const res = await fetch('/predict_sample', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({row: row, model: getSelectedModel()})
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    const resultDiv = document.getElementById('result');
+                    resultDiv.className = 'card result success';
+                    resultDiv.innerHTML = `
+                        <div class="result-header">
+                            <div>
+                                <span class="badge badge-success">✓ Sample Classified</span>
+                                <div class="device-type">${data.predicted_device}</div>
+                                
+                            </div>
+                        </div>
+                        <p><strong>Actual:</strong> ${data.actual_device}</p>
+                        <p><strong>Status:</strong> ${data.correct ? '✓ Correct Prediction' : '✗ Incorrect Prediction'}</p>
+                    `;
+                    resultDiv.style.display = 'block';
+                } else {
+                    showResult(data);
+                }
+            } catch (err) {
+                showResult({success: false, error: err.message});
+            }
+            showLoading(false);
+        }
+
+        function showResult(data) {
+            const resultDiv = document.getElementById('result');
+
+            if (data.success) {
+                let probs = '';
+                if (data.probabilities) {
+                    probs = Object.entries(data.probabilities)
+                        .sort((a, b) => b[1] - a[1])
+                        .map(([k, v]) => `
+                            <div class="prob-item">
+                                <span class="prob-name">${k}</span>
+                                <div class="prob-bar"><div class="prob-fill" style="width:${Math.max(v * 100, 2)}%"></div></div>
+                                <span class="prob-value">${(v * 100).toFixed(2)}%</span>
+                            </div>
+                        `)
+                        .join('');
+                }
+
+                resultDiv.className = 'card result success';
+                resultDiv.innerHTML = `
+                    <div class="result-header">
+                        <div>
+                            <span class="badge badge-success">✓ Classification Complete</span>
+                            <div class="device-type">${data.device_type}</div>
+                           
+                        </div>
+                    </div>
+                    ${probs ? `<h2>Probability Breakdown</h2><div class="prob-list">${probs}</div>` : ''}
+                `;
+            } else {
+                resultDiv.className = 'card result error';
+                resultDiv.innerHTML = `
+                    <span class="badge badge-error">Error</span>
+                    <h2 style="margin-top:14px;">Prediction Failed</h2>
+                    <p style="color:#991b1b; margin-top:8px;">${data.error}</p>
+                `;
+            }
+            resultDiv.style.display = 'block';
+        }
+
+        function showComparisonResult(data) {
+            const resultDiv = document.getElementById('result');
+
+            if (!data.success) {
+                showResult(data);
+                return;
+            }
+
+            const rows = Object.entries(data.results || {})
+                .map(([model, result]) => `
+                    <div class="prob-item">
+                        <span class="prob-name">${model.replaceAll('_', ' ')}</span>
+                        <div class="prob-bar"><div class="prob-fill" style="width:${Math.max((result.confidence || 0) * 100, 2)}%"></div></div>
+                        <span class="prob-value">${result.device_type || result.predicted_device || 'N/A'}</span>
+                    </div>
+                `)
+                .join('');
+
+            resultDiv.className = 'card result success';
+            resultDiv.innerHTML = `
+                <span class="badge badge-success">✓ Model Comparison</span>
+                <h2 style="margin-top:14px;">All Model Results</h2>
+                <div class="prob-list">${rows}</div>
+            `;
+            resultDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

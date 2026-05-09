@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  iot-fingerprint:
+    build: .
+    ports:
+      - "5111:5000"
+    volumes:
+      - ./model:/app/model
+      - ./iot23_sample.csv:/app/iot23_sample.csv
+    environment:
+      - FLASK_ENV=production
+    restart: unless-stopped

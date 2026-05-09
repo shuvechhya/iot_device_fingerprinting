@@ -1,0 +1,21 @@
+{
+    "packets_per_second": 90.0,
+    "bytes_per_second": 50000.0,
+    "avg_packet_size": 750.0,
+    "std_packet_size": 190.0,
+    "tcp_ratio": 0.42,
+    "udp_ratio": 0.52,
+    "avg_inter_arrival": 0.01,
+    "std_inter_arrival": 0.004,
+    "has_tls": 1,
+    "tls_packets": 80.0,
+    "dns_query_ratio": 0.05,
+    "dns_domain_entropy": 4.3,
+    "unique_flows": 32.0,
+    "port_entropy": 3.2,
+    "packet_count": 950.0,
+    "total_bytes": 460000.0,
+    "unique_dst_ips": 20.0,
+    "arp_ratio": 0.01,
+    "dhcp_ratio": 0.005
+}
